@@ -1,0 +1,71 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>PARK RENT · Договоры</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f8;color:#162f4b;font:14px Arial}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{background:#122c48;color:white;padding:18px 5%;letter-spacing:1px}header strong{font-size:20px}em{color:#69e0c3}nav,main{max-width:1220px;margin:auto;padding:0 3%}nav{flex-wrap:wrap;margin:20px auto}h1{font-size:24px;margin:6px 0}main{display:grid;grid-template-columns:365px 1fr;gap:24px;align-items:start;padding-bottom:50px}form,article{background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px}button,input,select{font:inherit;border:1px solid #d2ddea;border-radius:8px;background:white;color:inherit;padding:10px;min-width:0}button{cursor:pointer;font-weight:bold}button:hover{border-color:#00ae90}button.active{background:#173f69;color:white}button.primary{background:#007965;color:white;border:0;padding:13px 20px}label{display:block;color:#546881;font-size:13px;margin:12px 0;flex:1;min-width:0}input,select{width:100%;margin-top:5px;color:#142d46;font-size:14px}small{color:#637b93;line-height:1.55}h3{margin:0 0 12px;font-size:16px}aside{background:#e5f7f1;border-radius:10px;padding:15px;color:#075b50;line-height:2}aside strong{font-size:19px}article{padding:7%;font:16px/1.45 Georgia,serif;color:#192838;border-radius:4px;box-shadow:0 6px 20px #1638580a;margin-top:14px}article h2{text-align:center;font-size:20px}article h4{margin:16px 0 4px}article p{margin:6px 0}article div{color:#8e5838;font: bold 11px Arial;letter-spacing:1px;border-bottom:1px solid #ccd6dd;padding-bottom:12px}article footer{margin-top:30px}#bar{flex-wrap:wrap}#warn{color:#ab3427} @media(max-width:850px){main{grid-template-columns:100%}header{font-size:10px}}@page{size:A4;margin:18mm}@media print{body{background:white}header,nav,form,#bar{display:none}main,article{display:block;margin:0;padding:0;border:none;box-shadow:none}article{font:12pt/1.35 'Times New Roman'}article+article{break-before:page}}
+
+[hidden]{display:none!important}header{flex-wrap:wrap;gap:12px}header button{background:transparent;color:#cedbea;border:0}header button.on{background:#294764;color:white}#desk{max-width:1220px;margin:32px auto;padding:0 3%}#desk h1{font-size:30px;margin:10px 0 24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.box,.entry{background:white;border:1px solid #dfe7ef;padding:22px;border-radius:15px}.box b{display:block;font-size:23px;margin:12px 0}.box:first-child{background:#163855;color:white}.box:first-child small{color:#abd5de}.entry{margin:8px 0;padding:16px 20px;flex-wrap:wrap}.entry div{min-width:190px;flex:1}.entry b{display:block;margin:4px 0}.tag{color:#00765e;background:#def6ef;border-radius:20px;padding:6px 12px;font-size:12px}#desk h2{margin-top:32px;font-size:20px}#desk .row{flex-wrap:wrap}#desk button{white-space:nowrap}nav button{margin:3px}#desk small{font-size:13px}@media print{#desk{display:none}}
+</style>
+<header><strong><em>///</em> PARK <em>RENT</em></strong><div id=tabs></div><small style="color:#90e6ce">ДЕМО　/　СПБ</small></header><div id=desk></div>
+<nav id=topline><div><small>Договорной центр　 /　 Аренда без экипажа</small><h1>Новый договор</h1></div><div><button onclick="saveDraft()">Сохранить черновик</button><button onclick="word()">↓ Word (.rtf)</button> <button class=primary onclick="if(valid())print()">Печать / PDF</button></div></nav>
+<main id=editor><form id=f onsubmit="return false"><h3>01　Стороны и автомобиль</h3><small>ООО «Северный парк» · Арендодатель</small>
+<label>Арендатор<select id=person></select></label><small id=info></small>
+<label>Автомобиль<select id=car></select></label><small id=vin></small>
+<hr style="border:1px solid #eef2f6;margin:20px 0"><h3>02　Условия аренды</h3>
+<div class=row><label>Номер<input id=num required pattern="[А-Яа-яA-Za-z0-9\/–\-]{1,20}" value="А-001"></label><label>Дата договора<input id=sign type=date required></label></div>
+<div class=row><label>Выдача в 12:00<input id=start type=date required></label><label>Возврат в 12:00<input id=end type=date required></label></div>
+<div class=row><label>Ставка, ₽/сутки<input type=number min=1 max=999999 required id=rate></label><label>Обеспечение, ₽<input type=number min=0 max=9999999 required id=dep value=15000></label></div>
+<aside id=total></aside><p id=warn></p>
+<h3>03　Акт выдачи</h3>
+<div class=row><label>Пробег, км<input id=km required type=number min=0 max=9999999></label><label>Топливо, %<input type=number min=0 max=100 required id=fuel value=75></label></div>
+<label>Результат осмотра<input id=notes required maxlength=120 value="Царапина на правой передней двери, 2 см"></label>
+<small>Только вымышленные данные. Черновики сохраняются только в этом браузере.</small></form>
+<section><div class=row id=bar><div><button class=active onclick="mode(0)">Комплект</button> <button onclick="mode(1)">Договор</button> <button onclick="mode(2)">Акт</button></div><small>Предпросмотр · А4</small></div><div id=docs></div></section></main>
+<script>
+const people=['Соколов Максим Игоревич','Орлова Дарья Андреевна','Белов Денис Павлович','Левина Анна Олеговна','Миронов Роман Ильич'],cars=[['Kia K5','А101АА 178',2022,3200,81240],['Hyundai Solaris','В202ВВ 178',2021,2100,93200],['Škoda Rapid','С303СС 178',2020,2300,70211],['Toyota Camry','Е404ЕЕ 178',2023,4100,43010],['Kia Rio','К505КК 178',2021,2200,65124]];
+people.forEach(x=>person.add(new Option(x)));cars.forEach(x=>car.add(new Option(x[0]+' · '+x[1])));
+const date=n=>new Date(Date.now()+10800000+n*86400000).toISOString().slice(0,10),ru=x=>x.value.split('-').reverse().join('.'),money=x=>x.toLocaleString('ru-RU')+' ₽',esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+sign.value=start.value=date(0);end.value=date(7);let view=0;
+function mode(i){view=i;document.querySelectorAll('#bar button').forEach((b,j)=>b.classList.toggle('active',i===j));render()}
+function valid(){return f.reportValidity()&&!warn.textContent}
+function render(e){
+let [model,plate,y,r,k]=cars[car.selectedIndex],i=person.selectedIndex+1;
+if(e?.target===car||!e&&rate.value===''){rate.value=r;km.value=k;notes.value=car.selectedIndex?'Видимых повреждений не обнаружено':'Царапина на правой передней двери, 2 см'}
+let who=person.value,pass=info.textContent='Паспорт 00 00 № 00000'+i+' · ВУ DEMO-0'+i,v=vin.textContent=y+' г. · VIN DEMO000000000000'+(car.selectedIndex+1),auto=model+', '+plate+', '+v,d=(end.valueAsNumber-start.valueAsNumber)/86400000,a=d*rate.value,b=+dep.value;
+warn.textContent=!f.checkValidity()||!notes.value.trim()?'Проверьте заполнение полей':d<=0?'Возврат должен быть позже выдачи':sign.value>start.value?'Дата договора позже выдачи':'';
+if(warn.textContent){docs.innerHTML=total.innerHTML='';return}
+total.innerHTML='<div class=row>Аренда · '+d+' сут.<b>'+money(a)+'</b></div><div class=row>Обеспечение<b>'+money(b)+'</b></div><div class=row>К выдаче оплатить<strong>'+money(a+b)+'</strong></div>';
+let n=esc(num.value),head='<div>СЕВЕРНЫЙ ПАРК　 /　 ДЕМО · НЕ ДЛЯ ПОДПИСАНИЯ</div>',foot='<footer>Арендодатель ______________　 Арендатор ______________</footer>',part='ООО «Северный парк» в лице директора Волкова И. А., действующего на основании устава (Арендодатель), и '+who+' (Арендатор), '+pass;
+docs.innerHTML=(view===2?'':'<article>'+head+'<h2>Договор № '+n+'<br>аренды автомобиля без экипажа</h2>Санкт-Петербург　 •　'+ru(sign)+'<p>'+part+', заключили настоящий договор.</p><h4>1. Автомобиль и срок аренды</h4>Арендодатель передаёт Арендатору за плату во временное владение и пользование '+auto+'. Услуги водителя и технической эксплуатации не предоставляются.<p>Срок с 12:00 '+ru(start)+' до 12:00 '+ru(end)+' по московскому времени. Выдача и возврат по акту на стоянке парка в Санкт-Петербурге, ул. Демонстрационная, д. 1.</p><h4>2. Расчёты</h4>Арендная плата за '+d+' сут. по '+money(+rate.value)+' составляет '+money(a)+'. До передачи автомобиля Арендатор перечисляет на счёт Арендодателя '+money(a+b)+', включая обеспечительный платёж '+money(b)+'.<p>Обеспечение покрывает просроченную плату и согласованные документально подтверждённые расходы на устранение повреждений по вине Арендатора. Остаток возвращается в течение пяти рабочих дней после возврата машины с письменным расчётом.</p><h4>3. Пользование автомобилем</h4>Арендатор управляет автомобилем лично, использует его для личных поездок по РФ, оплачивает топливо и парковку. Работа в такси, субаренда и передача управления другим лицам запрещены.<p>Арендодатель передаёт исправный автомобиль с действующим ОСАГО и проверяет допуск водителя. При ДТП или неисправности Арендатор прекращает движение, выполняет требования ПДД и незамедлительно сообщает Арендодателю.</p><h4>4. Возврат и ответственность</h4>Автомобиль возвращается с переданной комплектностью и исходным уровнем топлива с учётом нормального износа. Стороны отражают расхождения в акте возврата. Ответственность определяется законодательством РФ. Изменения оформляются письменно. Каждая сторона получает один экземпляр договора.'+foot+'</article>')+(view===1?'':'<article>'+head+'<h2>Акт приёма-передачи автомобиля</h2>К договору № '+n+' от '+ru(sign)+'<p>Санкт-Петербург, ул. Демонстрационная, д. 1<br>'+ru(start)+' в 12:00 мск</p><p>'+part+', составили настоящий акт.</p><h4>1. Передача</h4>Арендодатель передал, а Арендатор принял автомобиль '+auto+'.<h4>2. Показания при выдаче</h4>Пробег '+km.value+' км. Уровень топлива '+fuel.value+'%.<h4>3. Результат осмотра</h4>'+esc(notes.value)+'<h4>4. Комплектность</h4>Ключ — 1 шт., СТС — 1 шт., аптечка, огнетушитель и знак аварийной остановки.<h4>5. Дополнительные замечания</h4>________________________________________________<p>Акт составлен в двух экземплярах, по одному для каждой стороны.</p>'+foot+'</article>')}
+f.oninput=render;render();
+function word(){if(!valid())return;let s=Array.from(docs.children,x=>x.innerText.replace(/[^ -~]|[{}\\]/g,c=>c==='\n'?'\\par ': '\\u'+((c.charCodeAt(0)<<16)>>16)+'?')).join('\\page '),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['{\\rtf1\\ansi\\uc1\\paperw11907\\paperh16840\\margl1000\\margr1000\\fs22 '+s+'}'],{type:'application/rtf'}));a.download='Fleet-'+num.value+'.rtf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+
+const titles=['Обзор','Автопарк','Арендаторы','Договоры','Конструктор'],fields=[num,sign,start,end,rate,dep,km,fuel,notes],key='parkRent.drafts.v1';
+let drafts=[];
+try{drafts=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function fresh(c=0,p=0){
+ f.reset();car.selectedIndex=c;person.selectedIndex=p;sign.value=start.value=date(0);end.value=date(7);
+ let j=1;while(drafts.some(x=>x.vals[0]==='А-'+String(j).padStart(3,'0')))j++;
+ num.value='А-'+String(j).padStart(3,'0');render({target:car});mode(0);page(4)
+}
+function saveDraft(){
+ if(!valid())return;
+ let d={c:car.selectedIndex,p:person.selectedIndex,vals:fields.map(el=>el.value)},i=drafts.findIndex(x=>x.vals[0]===num.value);
+ if(i>=0&&!confirm('Заменить черновик № '+num.value+'?'))return;
+ let next=[d,...drafts.filter((_,j)=>j!==i)];
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Браузер заблокировал сохранение. Скачайте документ.');return}
+ drafts=next;page(3)
+}
+function restore(i){
+ let x=drafts[i];car.selectedIndex=x.c;person.selectedIndex=x.p;fields.forEach((el,j)=>el.value=x.vals[j]);mode(0);page(4)
+}
+function page(z){
+ tabs.innerHTML=titles.map((t,i)=>'<button class="'+(z===i?'on':'')+'" onclick="page('+i+')">'+t+'</button>').join('');
+ desk.hidden=z===4;editor.hidden=topline.hidden=z!==4;window.scrollTo(0,0);if(z===4)return;
+ let html='<div class=row><div><small>СЕВЕРНЫЙ ПАРК　 /　 ДЕМО</small><h1>'+['Рабочий стол',...titles.slice(1)][z]+'</h1></div><button class=primary onclick="fresh()">＋ Новый договор</button></div>';
+ if(!z)html+='<div class=grid>'+[['Автомобили',cars.length+' машин','Выбрать автомобиль'],['Арендаторы',people.length+' человек','Открыть базу'],['Договоры',drafts.length+' шт.','Открыть черновики']].map(([a,b,c],i)=>'<div class=box><small>'+a+'</small><b>'+b+'</b><button onclick="page('+(i+1)+')">'+c+' →</button></div>').join('')+'</div>';
+ if(z===0||z===1)html+='<h2>Подбор автомобиля</h2>'+cars.map(([m,l,y,r,k],i)=>'<div class="row entry"><div><b>'+m+'</b><small>'+l+'　·　'+y+' г.</small></div><div><small>Пробег</small><b>'+k.toLocaleString('ru')+' км</b></div><span class=tag>'+money(r)+' / сутки</span><button onclick="fresh('+i+')">Оформить →</button></div>').join('');
+ if(z===2)html+=people.map((p,i)=>'<div class="row entry"><div><b>'+p+'</b><small>Водительское удостоверение DEMO-0'+(i+1)+'</small></div><button onclick="fresh(0,'+i+')">Создать договор →</button></div>').join('');
+ if(z===3)html+='<h2>Черновики в этом браузере</h2>'+(drafts.map(({c,p,vals:v},i)=>'<div class="row entry"><div><b>№ '+esc(v[0])+' · '+cars[c][0]+'</b>'+people[p]+'</div><div><small>'+esc(v[2])+' — '+esc(v[3])+'</small><b>'+money((Date.parse(v[3])-Date.parse(v[2]))/86400000*v[4])+' за аренду</b></div><button onclick="restore('+i+')">Открыть →</button></div>').join('')||'<div class=entry>Здесь появятся сохранённые договоры. Для начала выберите автомобиль в автопарке.</div>');
+ desk.innerHTML=html+'<p><small>Демонстрационные данные · Аренда для личных поездок · Черновики не резервируют автомобили</small></p>'
+}
+page(0)
+</script></html>
