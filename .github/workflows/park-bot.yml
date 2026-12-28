@@ -1,0 +1,23 @@
+name: Park Rent Telegram pilot
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: park-rent-telegram
+  cancel-in-progress: false
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PARK_BOT_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 bot/pilot.py
+        env:
+          BOT_TOKEN: ${{ secrets.PARK_BOT_TOKEN }}
+          MANAGER_ID: ${{ secrets.PARK_MANAGER_ID }}
