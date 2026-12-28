@@ -42,7 +42,7 @@ button,input,select{border-radius:6px;border-color:#ccd1d9;transition:background
 .fhero{padding:24px;border-radius:14px;background:linear-gradient(112deg,#16191e,#323944);color:white;display:grid;grid-template-columns:1fr 32%;align-items:center;margin:15px 0;border-left:5px solid #ee203e;isolation:isolate}.fhero .carpic{width:100%}.fhero strong{display:block;font-size:clamp(26px,4vw,42px);margin:7px 0;overflow-wrap:anywhere}.fhero p{color:#d0d6df;margin:0;font-size:14px}
 .finrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.finrow section,.fpanel{background:white;border-radius:12px;padding:20px;border:1px solid #dde1e6;min-width:0}.finrow b{font-size:clamp(18px,2.2vw,26px);display:block;margin:9px 0;overflow-wrap:anywhere}.finrow section{font-size:15px}.fpanel{margin:14px 0}.fpanel meter{display:block;width:100%;height:18px;margin:9px 0}.fpanel form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;box-shadow:none;padding:0;border:none}.fpanel label{min-width:145px}.fpanel .row{padding:12px 0;border-bottom:1px solid #eee}.fpanel .row span{flex:1;min-width:135px;overflow-wrap:anywhere}.fpanel .row:last-child{border:0}.fpanel summary{font-weight:bold;cursor:pointer;font-size:16px}
 @media(max-width:680px){.finrow{grid-template-columns:1fr;gap:6px}.finrow section{display:flex;align-items:center;justify-content:space-between;padding:12px;gap:9px}.finrow b{margin:0}.fhero{padding:16px;grid-template-columns:1fr}.fhero .carpic{display:none}.fpanel{padding:14px}.fpanel form{gap:4px}}}
-</style>
+#paper{text-align:left;font:10pt/1.3 Arial;color:#000}#paper p{margin:9px 0}#paper table{margin:8px 0}#paper td{padding:5px;vertical-align:top}#paper .tab1 td:first-child[rowspan],#paper .tab1 tr:last-child td:first-child{width:50%}#paper .tab6 td:nth-child(n+5),#paper .tab7 td:last-child{text-align:right;white-space:nowrap}#paper .tab6 tr:first-child,#paper .tab7 tr:not(:nth-child(2)),#paper .p9{font-weight:bold}#paper .tab7{width:52%;margin-left:auto}#paper .tab7 td{border:0;padding:3px}#paper .p0{text-align:right;font-size:9pt}#paper .p11{margin-top:24px}#paper h2{font-size:16pt;margin:18px 0 12px}@media print{#paper{width:100%}}</style>
 <header><strong><svg width="37" height="23" viewBox="0 0 37 23" aria-hidden="true"><path fill="#fa2541" d="M1 22 10 1h25l-6 14H14l3-7h8l1-2H15L8 22Z"/><path fill="#fff" d="M17 17h12l5 5H14Z"/></svg>PARK<span>RENT</span></strong><div id=tabs></div><small class=demo>ДЕМО　/　СПБ</small></header><div id=desk></div>
 <nav id=topline><div><small>Договорной центр　 /　 Аренда без экипажа</small><h1>Новый договор</h1></div><div><button class=primary onclick="saveDraft(2)">Забронировать</button><button onclick="saveDraft(1)">Выдать</button><button onclick="fromEditor()">Счёт</button><button onclick="saveDraft()">Сохранить черновик</button><button onclick="word()">↓ Word (.docx)</button> <button class=primary onclick="if(valid())print()">Печать / PDF</button></div></nav>
 <main id=editor><form id=f onsubmit="return false"><h3>01　Стороны и автомобиль</h3><small>ООО «Северный парк» · Арендодатель</small>
@@ -322,18 +322,39 @@ function pay(i,amount){
  if(!/^\d+([.]\d{1,2})?$/.test(amount)||!cents||cents>Math.round(calc(x).left*100))return alert('Введите сумму от 0,01 ₽ до остатка по счёту.')
  if(confirm('Отметить поступление '+money(cents/100)+'?'))persistBill(i,{...x.bill,payments:[...x.bill.payments,{date:date(0),cents}]})
 }
+function wordsRu(n){
+ const plural=(x,a)=>a.split(' ')[x%100>=11&&x%100<=14?2:x%10===1?0:x%10>=2&&x%10<=4?1:2]
+ const group=(x,i)=>{const a=x%100,u=x%10
+ return [' сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот'.split(' ')[Math.floor(x/100)],a>=10&&a<20?'десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать'.split(' ')[u]:'  двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто'.split(' ')[Math.floor(a/10)],a>=10&&a<20?'':i===1&&u===1?'одна':i===1&&u===2?'две':' один два три четыре пять шесть семь восемь девять'.split(' ')[u],i?plural(x,['','тысяча тысячи тысяч','миллион миллиона миллионов','миллиард миллиарда миллиардов','триллион триллиона триллионов'][i]):''].filter(Boolean).join(' ')}
+ let parts=[],x=n;for(let i=0;x;i++,x=Math.floor(x/1000))if(x%1000)parts.unshift(group(x%1000,i))
+ let line=(parts.join(' ')||'ноль')+' '+plural(n,'рубль рубля рублей')+' 00 копеек'
+ return line[0].toUpperCase()+line.slice(1)
+}
 function layout(x){
  let a=calc(x),v=x.vals,dt=t=>t.split('-').reverse().join('.'),fmt=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2}),b=x.bill
- let rows=[['№','Наименование','Кол-во','Ед.','Цена, ₽','Сумма, ₽'],['1','Аренда '+cars[x.c][0]+', '+cars[x.c][1]+' с '+dt(v[2])+' по '+dt(v[3]),a.days,'сут.',fmt(+v[4]),fmt(a.rent)]]
+ let rows=[['№','Товары (работы, услуги)','Кол.','Ед.','Цена','Сумма'],['1','Аренда '+cars[x.c][0]+', '+cars[x.c][1]+' с '+dt(v[2])+' по '+dt(v[3]),a.days,'сут.',fmt(+v[4]),fmt(a.rent)]]
  if(+v[5])rows.push(['2','Обеспечительный платёж',1,'шт.',fmt(+v[5]),fmt(+v[5])])
  return ['ДЕМО • ВЫМЫШЛЕННЫЕ РЕКВИЗИТЫ • НЕ ОПЛАЧИВАТЬ',
- [['Банк получателя · Банк «Пример»','БИК 000000000'],['ООО «Северный парк» · ИНН 0000000000 · КПП 000000000','Сч. № 00000000000000000000']],
+ [['Банк «Пример»|Банк получателя','БИК 000000000'],['','К/с 00000000000000000000'],['ИНН 0000000000    КПП 000000000|ООО «Северный парк»|Получатель','Сч. № 00000000000000000000']],
  'Счёт на оплату № '+(b?b.no:'—')+' от '+dt(b?.date||date(0)),
- 'Поставщик: ООО «Северный парк», Санкт-Петербург, ул. Демонстрационная, д. 1',
- 'Плательщик: '+people[x.p],'Основание: договор аренды № '+v[0]+' от '+dt(v[1]),rows,
- 'Итого к оплате: '+fmt(a.total)+' ₽','Всего позиций: '+(rows.length-1)+'. Налоговый режим в демо не задан.',
- 'Назначение платежа: по договору № '+v[0]+(b?', счёт № '+b.no:'')+'.',
- 'Руководитель ____________________   Волков И. А.']
+ 'Поставщик: ООО «Северный парк», ИНН 0000000000, КПП 000000000, Санкт-Петербург, ул. Демонстрационная, д. 1',
+ 'Покупатель: '+people[x.p],'Основание: договор аренды № '+v[0]+' от '+dt(v[1]),rows,
+ [['Итого:',fmt(a.total)],['НДС (демо)','—'],['Всего к оплате:',fmt(a.total)]],
+ 'Всего наименований '+(rows.length-1)+', на сумму '+fmt(a.total)+' руб.',wordsRu(a.total),
+ 'Оплатить до передачи автомобиля по договору.',
+ 'Руководитель ______________ Волков И. А.','Бухгалтер ______________ Демо']
+}
+function paperLine(l,j){
+ if(Array.isArray(l))return '<table class="tab'+j+'">'+l.map((r,y)=>'<tr>'+r.map((v,k)=>{
+ if(j===1&&y===1&&!k)return ''
+ let t=esc(String(v))
+ if(j===1&&!k)t=t.split('|').map((p,i)=>y===2&&i===1?'<b>'+p+'</b>':p).join('<br>')
+ return '<td'+(j===1&&!k&&!y?' rowspan="2"':'')+'>'+t+'</td>'
+ }).join('')+'</tr>').join('')+'</table>'
+ let t=esc(l)
+ if(j===2)return '<h2>'+t+'</h2>'
+ if(j>=3&&j<=5)t=t.replace(/^([^:]+:)/,'<b>$1</b>')
+ return '<p class="p'+j+'">'+t+'</p>'
 }
 function invoice(i){
  const x=drafts[i];if(!billButton(i))return
@@ -341,15 +362,19 @@ function invoice(i){
  const a=calc(x),b=x.bill,lines=layout(x)
  desk.innerHTML='<div class=row><button onclick="page(5)">← Счета</button>'+(b?'<button onclick="exportBill('+i+')">Word (.docx)</button><button onclick="print()">Печать / PDF</button>':'<button class=primary onclick="issue('+i+')">Подтвердить выставление</button>')+'</div>'+
  (b?'<div class=cash><b class="paytag s'+a.color+'">'+a.status+'</b><span>Получено '+money(a.paid)+' · осталось '+money(a.left)+'</span>'+(a.left?'<input id=amountDue type=number min=0.01 step=0.01 value="'+a.left+'"><button class=primary onclick="pay('+i+',amountDue.value)">Учесть оплату</button>':'')+'</div><small>Ручной учёт без связи с банком. '+b.payments.map(p=>p.date+' · '+money(p.cents/100)).join(' / ')+'</small>':'<p>Предпросмотр. Номер появится после подтверждения.</p>')+
- '<article id=paper>'+lines.map((l,j)=>Array.isArray(l)?'<table>'+l.map(r=>'<tr>'+r.map(t=>'<td>'+esc(String(t))+'</td>').join('')+'</tr>').join('')+'</table>':j===2?'<h2>'+esc(l)+'</h2>':'<p style="'+(j===7?'text-align:right;font-weight:bold':'')+'">'+esc(l)+'</p>').join('')+'</article>'
+ '<article id=paper>'+lines.map(paperLine).join('')+'</article>'
 }
 function exportBill(i){
  let x=drafts[i]
- function para(t,size=21,bold=false,right=false){return '<w:p><w:pPr><w:spacing w:before="90" w:after="90"/><w:jc w:val="'+(right?'right':'left')+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>'+(bold?'<w:b/>':'')+'<w:sz w:val="'+size+'"/></w:rPr><w:t>'+esc(String(t))+'</w:t></w:r></w:p>'}
+ function para(t,size=20,bold=false,right=false,rule=false){
+ const run=(txt,weight)=>'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>'+(weight?'<w:b/>':'')+'<w:sz w:val="'+size+'"/></w:rPr><w:t xml:space="preserve">'+esc(txt)+'</w:t></w:r>'
+ const p=String(t).match(/^(Поставщик:|Покупатель:|Основание:)(.*)$/)
+ return '<w:p><w:pPr>'+(rule?'<w:pBdr><w:bottom w:val="single" w:sz="14" w:space="5"/></w:pBdr>':'')+'<w:spacing w:before="'+(rule?260:65)+'" w:after="'+(rule?250:65)+'"/><w:jc w:val="'+(right?'right':'left')+'"/></w:pPr>'+(p?run(p[1],true)+run(p[2],false):run(String(t),bold))+'</w:p>'
+ }
  const body=layout(x).map((l,j)=>{
- if(!Array.isArray(l))return para(l,j===2?31:j===0?17:21,[2,7,10].includes(j),j===7)
- const widths=j===1?[5900,3750]:[470,3780,950,800,1700,1950]
- return '<w:tbl><w:tblPr><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="6"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+widths.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+l.map((r,y)=>'<w:tr>'+r.map((v,k)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[k]+'" w:type="dxa"/></w:tcPr>'+para(v,19,y===0,k>3)+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'
+ if(!Array.isArray(l))return para(l,j===2?30:j===0?16:20,j===2||j===9,j===0,j===2)
+ const widths=j===1?[4850,4800]:j===7?[3000,2160]:[550,4140,820,730,1660,1750]
+ return (j===7?'<w:p><w:pPr><w:spacing w:line="60" w:lineRule="exact"/></w:pPr></w:p>':'')+'<w:tbl><w:tblPr>'+(j===7?'<w:jc w:val="right"/>':'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="5"/>').join('')+'</w:tblBorders>')+'</w:tblPr><w:tblGrid>'+widths.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+l.map((r,y)=>'<w:tr>'+r.map((v,k)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[k]+'" w:type="dxa"/>'+(j===1&&!k&&y<2?'<w:vMerge w:val="'+(y?'continue':'restart')+'"/>':'')+'</w:tcPr>'+String(v).split('|').map((p,i)=>para(p,19,j===1?y===2&&i===1:j===7?y!==1:y===0,j===7?k===1:k>3)).join('')+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'
  }).join('')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([docPackage(body)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.download=x.bill.no+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
