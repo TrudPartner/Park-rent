@@ -112,9 +112,9 @@ function render(e){
  slot.className=busy?'s3':'s0';slot.textContent=end.value<=start.value?'Укажите период':busy?labels[busy.state]+' · '+short(busy.vals[2])+' — '+short(busy.vals[3])+' · выберите другой период':'Свободно на выбранные даты';
 let [model,plate,y,r,k]=cars[car.selectedIndex],i=person.selectedIndex+1;
 if(e?.target===car||!e&&rate.value===''){rate.value=r;km.value=k;notes.value=car.selectedIndex?'Видимых повреждений не обнаружено':'Царапина на правой передней двери, 2 см'}
-let record=clients[i-6],who=esc(people[i-1]),pass=record?esc(details(record)):'Паспорт 00 00 № 00000'+i+' · ВУ DEMO-0'+i,v=vin.textContent=y+' г. · VIN DEMO000000000000'+(car.selectedIndex+1),auto=model+', '+plate+', '+v,d=(end.valueAsNumber-start.valueAsNumber)/86400000,a=d*rate.value,b=+dep.value;
+let record=clients[i-6],who=esc(people[i-1]||""),pass=record?esc(details(record)):'Паспорт 00 00 № 00000'+i+' · ВУ DEMO-0'+i,v=vin.textContent=y+' г. · VIN DEMO000000000000'+(car.selectedIndex+1),auto=model+', '+plate+', '+v,d=(end.valueAsNumber-start.valueAsNumber)/86400000,a=d*rate.value,b=+dep.value;
 info.textContent=record?'Тел. '+record.phone+' · Паспорт •••• '+record.passport.slice(-4):pass;
-warn.textContent=!f.checkValidity()||!notes.value.trim()?'Проверьте заполнение полей':d<=0?'Возврат должен быть позже выдачи':sign.value>start.value?'Дата договора позже выдачи':'';
+warn.textContent=person.selectedIndex<0?'Заявка Telegram · выберите вымышленного арендатора для договора':!f.checkValidity()||!notes.value.trim()?'Проверьте заполнение полей':d<=0?'Возврат должен быть позже выдачи':sign.value>start.value?'Дата договора позже выдачи':'';
 if(warn.textContent){docs.innerHTML=total.innerHTML='';return}
 total.innerHTML='<div class=row>Аренда · '+d+' сут.<b>'+money(a)+'</b></div><div class=row>Обеспечение<b>'+money(b)+'</b></div><div class=row>К выдаче оплатить<strong>'+money(a+b)+'</strong></div>';
 let n=esc(num.value),head='<div>СЕВЕРНЫЙ ПАРК　 /　 ДЕМО · НЕ ДЛЯ ПОДПИСАНИЯ</div>',foot='<footer>Арендодатель ______________　 Арендатор ______________</footer>',part='ООО «Северный парк» в лице директора Волкова И. А., действующего на основании устава (Арендодатель), и '+who+' (Арендатор), '+pass;
@@ -500,6 +500,19 @@ function openDeal(i){
  if(x.state===4&&!x.closed)action=x.bill&&!a.left?'<button class=primary onclick="finishDeal('+i+')">Подтвердить расчёты и закрыть</button>':'<p>Машина возвращена. Для закрытия нужен оплаченный счёт и подтверждение расчётов по обеспечению.</p>'
  desk.innerHTML='<button onclick="page(6)">← Сделки</button><h1>Сделка СД-'+esc(v[0])+' · '+stage(x)+'</h1><section class="fpanel dealcard"><h3>'+cars[x.c][0]+' · '+cars[x.c][1]+'</h3>'+esc(people[x.p])+'<br>'+esc(v[2])+' — '+esc(v[3])+' · '+money(+v[4])+' / сутки<div class=actions>'+action+'</div></section><div class=finrow><section>Аренда<b>'+money(a.rent)+'</b></section><section>Обеспечение<b>'+money(+v[5])+'</b></section><section>Всего<b>'+money(a.total)+'</b></section></div><section class=fpanel><h3>'+(x.bill?'Счёт '+x.bill.no+' · '+a.status:'Счёт не выставлен')+'</h3>'+(x.bill?'Получено '+money(a.paid)+' · осталось '+money(a.left)+x.bill.payments.map(p=>'<p>'+p.date+'　+'+money(p.cents/100)+'</p>').join(''):'')+'<div class=actions><button onclick="restore('+i+')">Договор и акт</button>'+billButton(i)+'</div></section>'
 }
+
+function importTelegram(hash){
+ const m=/^#request\/(\d{1,12})\/([1-5])\/(\d{4}-\d{2}-\d{2})\/([1-9]|[12]\d|30)$/.exec(hash)
+ if(!m)return
+ const [,id,c,day,length]=m,ms=Date.parse(day)
+ if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==day)return
+ const code='TG-'+id,i=drafts.findIndex(x=>x.vals[0]===code)
+ if(i>=0){openDeal(i);return}
+ if(day<date(0)||day>date(365)){alert('Проверьте срок заявки. Дата вне допустимого периода.');return}
+ fresh(+c-1);num.value=code;start.value=day;end.value=new Date(ms+length*86400000).toISOString().slice(0,10)
+ person.selectedIndex=-1;render();info.textContent='Демо · выберите клиента вручную'
+}
+if(globalThis.location){importTelegram(location.hash);window.addEventListener('hashchange',()=>importTelegram(location.hash))}
 </script></html>
 
 
